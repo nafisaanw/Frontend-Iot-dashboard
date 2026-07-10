@@ -1,0 +1,216 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://greeniot.local/schemas/widget-config.schema.json",
+  "title": "Widget Configuration",
+  "description": "Skema konfigurasi untuk satu widget pada dashboard. Setiap widget mengikat sebuah tipe visualisasi ke satu atau lebih channel data yang berasal dari hierarki device (project -> device -> channel).",
+  "type": "object",
+  "required": ["id", "type", "title", "deviceId"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "ID unik widget dalam satu dashboard/project. Contoh: 'w_temp_greenhouse_01'."
+    },
+    "type": {
+      "type": "string",
+      "enum": ["boolean", "status", "gauge", "chart", "map", "image"],
+      "description": "Tipe visualisasi widget. Menentukan komponen React/Vue mana yang di-render dan field 'config' mana yang berlaku."
+    },
+    "title": {
+      "type": "string",
+      "description": "Label yang tampil di header widget, contoh: 'Temperature', 'Lokasi Device', 'Hasil Deteksi Hama'."
+    },
+    "deviceId": {
+      "type": "string",
+      "description": "ID device pemilik channel data. Widget selalu terikat ke satu device dalam hierarki project -> device -> channel."
+    },
+    "projectId": {
+      "type": "string",
+      "description": "Opsional, dipakai jika dashboard perlu memfilter/lintas project. Jika tidak diisi, mengikuti project aktif di context dashboard."
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "boolean" } } },
+      "then": { "$ref": "#/definitions/booleanWidget" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "status" } } },
+      "then": { "$ref": "#/definitions/statusWidget" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "gauge" } } },
+      "then": { "$ref": "#/definitions/gaugeWidget" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "chart" } } },
+      "then": { "$ref": "#/definitions/chartWidget" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "map" } } },
+      "then": { "$ref": "#/definitions/mapWidget" }
+    },
+    {
+      "if": { "properties": { "type": { "const": "image" } } },
+      "then": { "$ref": "#/definitions/imageWidget" }
+    }
+  ],
+  "definitions": {
+    "booleanWidget": {
+      "description": "Widget indikator ON/OFF sederhana. Mengambil 1 channel bertipe boolean.",
+      "required": ["channel"],
+      "properties": {
+        "channel": {
+          "type": "string",
+          "description": "Nama channel data boolean, contoh: 'pump', 'door_open'."
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "trueLabel": { "type": "string", "default": "ON" },
+            "falseLabel": { "type": "string", "default": "OFF" }
+          }
+        }
+      }
+    },
+    "statusWidget": {
+      "description": "Widget angka tunggal (mis. suhu, kelembapan) tanpa gauge visual.",
+      "required": ["channel"],
+      "properties": {
+        "channel": {
+          "type": "string",
+          "description": "Nama channel data numerik, contoh: 'temperature', 'humidity'."
+        },
+        "unit": {
+          "type": "string",
+          "description": "Satuan yang ditampilkan di sebelah angka, contoh: '°C', '%'."
+        },
+        "config": {
+          "type": "object",
+          "properties": {
+            "thresholdLabel": {
+              "type": "object",
+              "description": "Opsional, label status seperti 'Normal'/'Warning' berdasarkan rentang nilai.",
+              "properties": {
+                "normalMin": { "type": "number" },
+                "normalMax": { "type": "number" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "gaugeWidget": {
+      "description": "Widget gauge visual dengan rentang min-max dan threshold warna.",
+      "required": ["channel", "unit"],
+      "properties": {
+        "channel": { "type": "string" },
+        "unit": { "type": "string" },
+        "config": {
+          "type": "object",
+          "required": ["min", "max"],
+          "properties": {
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "thresholds": {
+              "type": "array",
+              "description": "Daftar ambang batas warna, diurutkan ascending.",
+              "items": {
+                "type": "object",
+                "required": ["upTo", "color"],
+                "properties": {
+                  "upTo": { "type": "number" },
+                  "color": { "type": "string" },
+                  "label": { "type": "string" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chartWidget": {
+      "description": "Widget grafik time-series dari histori nilai channel.",
+      "required": ["channel"],
+      "properties": {
+        "channel": { "type": "string" },
+        "unit": { "type": "string" },
+        "config": {
+          "type": "object",
+          "properties": {
+            "chartType": {
+              "type": "string",
+              "enum": ["line", "bar", "area"],
+              "default": "line"
+            },
+            "historyLength": {
+              "type": "integer",
+              "description": "Jumlah titik data terakhir yang ditampilkan.",
+              "default": 20,
+              "minimum": 1
+            },
+            "refreshIntervalMs": {
+              "type": "integer",
+              "description": "Opsional, jika widget melakukan polling tambahan di luar update WebSocket.",
+              "minimum": 100
+            }
+          }
+        }
+      }
+    },
+    "mapWidget": {
+      "description": "Widget peta lokasi device. TIDAK memakai field 'channel' tunggal karena butuh 2 nilai (lat & lng) sekaligus. Hanya relevan untuk device yang channel datanya memang mengandung koordinat GPS.",
+      "properties": {
+        "config": {
+          "type": "object",
+          "required": ["latChannel", "lngChannel"],
+          "properties": {
+            "latChannel": {
+              "type": "string",
+              "description": "Nama channel yang berisi latitude, contoh: 'gps_lat'."
+            },
+            "lngChannel": {
+              "type": "string",
+              "description": "Nama channel yang berisi longitude, contoh: 'gps_lng'."
+            },
+            "markerLabelChannel": {
+              "type": "string",
+              "description": "Opsional, channel teks untuk label marker (mis. nama lokasi)."
+            },
+            "provider": {
+              "type": "string",
+              "enum": ["leaflet", "mapbox"],
+              "default": "leaflet"
+            },
+            "zoom": {
+              "type": "integer",
+              "default": 15
+            }
+          }
+        }
+      }
+    },
+    "imageWidget": {
+      "description": "Widget penampil hasil klasifikasi AI (dari worker inference milik Mahasiswa D): gambar + label + (opsional) confidence score.",
+      "properties": {
+        "config": {
+          "type": "object",
+          "required": ["imageChannel", "labelChannel"],
+          "properties": {
+            "imageChannel": {
+              "type": "string",
+              "description": "Channel berisi URL atau base64 gambar hasil inference."
+            },
+            "labelChannel": {
+              "type": "string",
+              "description": "Channel berisi label klasifikasi, contoh: 'hama_terdeteksi'."
+            },
+            "confidenceChannel": {
+              "type": "string",
+              "description": "Opsional, channel berisi skor confidence (0-1) dari model AI."
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
     "id": "temperature",
     "type": "status",
     "title": "Temperature",
-    "deviceId": "greenhouse_01",
+    "deviceId":"esp32-01",
     "channel": "temperature",
     "unit": "°C"
   },
@@ -11,7 +11,7 @@
     "id": "humidity",
     "type": "status",
     "title": "Humidity",
-    "deviceId": "greenhouse_01",
+    "deviceId":"esp32-01",
     "channel": "humidity",
     "unit": "%"
   },
@@ -19,14 +19,14 @@
     "id": "pump",
     "type": "boolean",
     "title": "Water Pump",
-    "deviceId": "greenhouse_01",
+    "deviceId":"esp32-01",
     "channel": "pump"
   },
   {
     "id": "temperature_chart",
     "type": "chart",
     "title": "Temperature History",
-    "deviceId": "greenhouse_01",
+    "deviceId":"esp32-01",
     "channel": "temperature",
     "unit": "°C"
   },
@@ -34,8 +34,40 @@
     "id": "temperature_gauge",
     "type": "gauge",
     "title": "Temperature Gauge",
-    "deviceId": "greenhouse_01",
+    "deviceId":"esp32-01",
     "channel": "temperature",
     "unit": "°C"
+  },
+  {
+  "id": "device_map",
+  "type": "map",
+  "title": "Device Location",
+  "deviceId":"esp32-01",
+  "config": {
+    "latChannel": "latitude",
+    "lngChannel": "longitude"
   }
+},
+{
+  "id": "camera",
+  "type": "image",
+  "title": "Camera",
+  "deviceId":"esp32-01",
+  "config": {
+    "imageChannel": "image",
+    "labelChannel": "label"
+  }
+},
+{
+  "id": "ai-result",
+  "type": "image",
+  "title": "AI Classification",
+  "deviceId":"esp32-01",
+  "config": {
+    "imageChannel": "ai_image",
+    "labelChannel": "ai_label",
+    "confidenceChannel": "ai_confidence"
+  }
+}
+  
 ]

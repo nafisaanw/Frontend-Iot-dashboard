@@ -1,9 +1,7 @@
-import WidgetEngine from "./components/WidgetEngine";
+import Dashboard from "./components/Dashboard";
 
 function App() {
-  return (
-    <WidgetEngine />
-  );
+  return <Dashboard />;
 }
 
 export default App;

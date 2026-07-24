@@ -1,18 +1,65 @@
-function ImageWidget({ title }) {
-  return (
-    <div
-      style={{
-        border: "1px solid #ddd",
-        borderRadius: "10px",
-        padding: "20px",
-        marginTop: "20px"
-      }}
-    >
-      <h3>{title}</h3>
+function ImageWidget({
+  title,
+  image,
+  label,
+  confidence
+}) {
+  
+  const handleImageError = (e)=>{
+    e.target.style.display = "none";
+  };
 
-      <p>Menunggu hasil AI...</p>
+  return (
+    <div className="widget image-widget">
+      <h3>
+        {title || "AI Classification"}
+      </h3>
+
+      {
+        image ?
+        <img
+          src={image}
+          alt={
+            label || "AI Result"
+          }
+          className="ai-image"
+          onError={handleImageError}
+        />
+
+        :
+
+        <div className="image-placeholder">
+          <p>
+            Waiting AI image...
+          </p>
+        </div>
+      }
+
+      {
+        label &&
+        <p>
+          Result:
+          <b>
+            {" "}{label}
+          </b>
+        </p>
+      }
+
+      {
+        confidence !== undefined &&
+        confidence !== null &&
+        <p>
+          Confidence:
+          <b>
+            {" "}{confidence}%
+          </b>
+        </p>
+      }
+
     </div>
+
   );
+
 }
 
 export default ImageWidget;
